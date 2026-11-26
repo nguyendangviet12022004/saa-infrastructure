@@ -37,13 +37,6 @@
     mode: "0600"
   when: master_node_calico_install | bool
 
-- name: Configure Calico pod CIDR
-  ansible.builtin.replace:
-    path: /tmp/calico-custom-resources.yaml
-    regexp: '192\\.168\\.0\\.0/16'
-    replace: "{{ master_node_calico_pod_cidr }}"
-  when: master_node_calico_install | bool
-
 - name: Apply Calico custom resources
   ansible.builtin.command:
     cmd: kubectl apply --server-side --force-conflicts -f /tmp/calico-custom-resources.yaml

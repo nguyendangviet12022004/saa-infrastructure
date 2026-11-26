@@ -3,7 +3,7 @@
 This guide brings up the dev kubeadm cluster using Terraform EC2 instances and
 the `node`, `master_node`, and `worker_node` roles. Run commands from the
 repository root unless stated otherwise. The examples use Ubuntu 24.04 and
-the default pod CIDR `10.244.0.0/16`.
+the default Calico pod CIDR `192.168.0.0/16`.
 
 ## 1. Configure access and provision the nodes
 
@@ -79,7 +79,7 @@ ansible-playbook ansible/playbooks/kubernetes.yml --limit master_node
 The equivalent core Linux command is:
 
 ```sh
-sudo kubeadm init --pod-network-cidr=10.244.0.0/16
+sudo kubeadm init --pod-network-cidr=192.168.0.0/16
 ```
 
 To change the CIDR, set `master_node_kubeadm_init_extra_args` in inventory or
@@ -87,20 +87,8 @@ group variables, then configure the CNI with the same CIDR.
 
 ## 4. Install a pod network (CNI)
 
-`kubeadm init` does not install a pod network. Choose a CNI plugin and follow
-its current installation instructions. The plugin must support the configured
-pod CIDR. Flannel is one option for `10.244.0.0/16`; see the
-[Flannel project instructions](https://github.com/flannel-io/flannel) for
-current installation details.
-
-For example, after installing Helm on the machine with the cluster kubeconfig:
-
-```sh
-helm repo add flannel https://flannel-io.github.io/flannel/
-helm repo update
-helm install flannel --set podCidr="10.244.0.0/16" \
-  --namespace kube-flannel --create-namespace flannel/flannel
-```
+The master role installs Calico after `kubeadm init`, using the configured
+`192.168.0.0/16` pod CIDR. Check Calico readiness with:
 
 The cluster security group allows the Kubernetes API, etcd, kubelet,
 scheduler, controller-manager, kube-proxy, and NodePort traffic between nodes.

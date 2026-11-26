@@ -3,7 +3,7 @@
 Runs `kubeadm init` once on a prepared node. Override
 `master_node_kubeadm_init_extra_args` to set the pod CIDR or other kubeadm
 options. Set `master_node_api_server_cert_extra_sans` to the public IPs or DNS
-names used by kubectl. The default pod CIDR is `10.244.0.0/16`.
+names used by kubectl. The default pod CIDR is Calico's `192.168.0.0/16`.
 
 After initialization, the role downloads the admin kubeconfig to
 `.kube/config` in the repository. Install a CNI plugin whose pod CIDR matches
